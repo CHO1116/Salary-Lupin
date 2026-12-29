@@ -2,7 +2,7 @@ Option Explicit
 Private Sub Worksheet_BeforeDoubleClick(ByVal Target As Range, Cancel As Boolean)
  If Target.Address <> "$B$28" Then Exit Sub
  Cancel = True
- Dim highScore As Double
+ Dim highScore As Double, timesIn
  Dim f, b As Workbook, w As Workbook, s As Worksheet, a, cfg, best, n&, i&, j&, k&, t&, old&, ev As Boolean, msg&, v, x, y
  On Error GoTo fail
  f = Application.GetOpenFilename("Excel (*.xlsm),*.xlsm")
@@ -21,7 +21,7 @@ Private Sub Worksheet_BeforeDoubleClick(ByVal Target As Range, Cancel As Boolean
  msg = 3
  If w.Date1904 Then GoTo done
  If s.Range("A35").Value2 <> Sheet1.Range("A35").Value2 Then
-  If Not ThisWorkbook.LegacyData(s, cfg, best, x, y) Then GoTo done
+  If Not Module5.LegacyData(s, cfg, best, x, y) Then GoTo done
   n = 35
  Else
  If s.Range("P3").Value2 <> Sheet1.Range("P3").Value2 Then GoTo done
@@ -40,6 +40,7 @@ Private Sub Worksheet_BeforeDoubleClick(ByVal Target As Range, Cancel As Boolean
   If Not ValidNum(cfg(i, 1)) Or cfg(i, 1) <= 0 Then GoTo done
  Next
  If n > 35 Or s.Range("W1").Value2 = "Ledger8" Then a = Module2.ReadLog(s)
+ timesIn = Module5.ShiftTimes(s)
  w.Close False
  Set w = Nothing
  k = Module3.MergeLog(a)
@@ -50,6 +51,7 @@ Private Sub Worksheet_BeforeDoubleClick(ByVal Target As Range, Cancel As Boolean
  With Sheet1
   .Range("U1") = Application.Max(x, .Range("U1"))
   .Range("U2") = Application.Max(y, .Range("U2"))
+  If IsArray(timesIn) Then .Range("B1:C1").Value2 = timesIn
   .Range("C30:C32").Value2 = cfg
   .Range("Q28").Value2 = Application.Max(highScore, .Range("Q28").Value2)
   .Range("Q3").Value2 = Application.Max(best, .Range("Q3").Value2)

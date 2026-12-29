@@ -2,13 +2,25 @@ Option Explicit
 Private upcoming As Long, stored As Long, currentId As Long
 Private swapped As Boolean, stamp As Double
 
+Private closing As Boolean
+Private Sub Workbook_Open()
+ Module5.RefreshShift
+End Sub
+Private Sub Workbook_Activate()
+ closing = False
+ Module5.RefreshShift
+End Sub
 Private Sub Workbook_Deactivate()
+ Module5.StopShift
  Sheet1.PauseGame
 End Sub
 Private Sub Workbook_BeforeClose(Cancel As Boolean)
+ closing = True
+ Module5.StopShift
  Sheet1.PauseGame
 End Sub
 Private Sub Workbook_BeforeSave(ByVal SaveAsUI As Boolean, Cancel As Boolean)
+ Module5.StopShift
  Sheet1.PauseGame
 End Sub
 
@@ -98,12 +110,6 @@ Public Sub FinishClock()
  Sheet1.Range("E26:G28,M26:O28").ClearContents
 End Sub
 
-Public Function LegacyData(s As Worksheet, ByRef cfg, ByRef best, ByRef x, ByRef y) As Boolean
- If s.Range("M2").Value2 <> Sheet1.Range("P2").Value2 Then Exit Function
- If s.Range("M3").Value2 <> Sheet1.Range("P3").Value2 Then Exit Function
- cfg = s.Range("C27:C29").Value2
- best = s.Range("N3").Value2
- x = s.Range("N22").Value2
- y = s.Range("N23").Value2
- LegacyData = True
-End Function
+Private Sub Workbook_AfterSave(ByVal Success As Boolean)
+ If Not closing Then Module5.RefreshShift
+End Sub
