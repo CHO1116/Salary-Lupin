@@ -12,7 +12,7 @@ End Function
 Public Sub KeysOn(ByVal enable As Boolean)
  Dim keys, actions, i As Long
  keys = Array("{LEFT}", "{RIGHT}", "{UP}", "{DOWN}", " ", "q", "c")
- actions = Array("GoLeft", "GoRight", "Spin", "Fall", "DropNow", "PauseGame", "Reserve")
+ actions = Array("GoLeft", "GoRight", "Spin", "Fall", "DropNow", "PauseWithQ", "Reserve")
  For i = 0 To UBound(keys)
   If enable Then
    Application.OnKey CStr(keys(i)), ProcName(CStr(actions(i)))
@@ -60,6 +60,7 @@ Public Sub ResolveBoard(ByRef grid() As Integer, ByRef points As Long)
    dest = dest - 1
   End If
  Next
+ If dest > 0 Then Module2.RecordResult dest
  points = points + dest
  Sheet1.Range("Q2").Value2 = points
  With Sheet1.Range("Q3")
@@ -118,7 +119,8 @@ End Sub
 Public Sub DropNow()
  Sheet1.DropNow
 End Sub
-Public Sub PauseGame()
+Public Sub PauseWithQ()
+ If Sheet1.IsPlaying Then Module2.RecordResult 0
  Sheet1.PauseGame
 End Sub
 Public Sub Reserve()

@@ -20,11 +20,21 @@ p=VBA_Project(o,'','PROJECT','VBA/dir')
 list(p.parse_modules())
 d=decompress_stream(read('VBA/dir'))
 d=d[:d.index(b'ThisWorkbook1')-6]+d[d.index(b'Sheet2')-6:]
-d=d.replace(bytes.fromhex('0f00020000000500'),bytes.fromhex('0f00020000000600'))
+d=d.replace(bytes.fromhex('0f00020000000500'),bytes.fromhex('0f00020000000700'))
 streams={'PROJECT':b''.join(l for l in read('PROJECT').splitlines(True) if b'ThisWorkbook1' not in l),'PROJECTwm':read('PROJECTwm').split(b'ThisWorkbook1')[0]+b'Sheet2'+read('PROJECTwm').split(b'Sheet2')[1],'VBA/_VBA_PROJECT':bytes.fromhex('cc61ffff000000')}
 for m in p.modules[:3]+[p.modules[4]]:
     d=d.replace(struct.pack('<HII',49,4,m.textoffset),struct.pack('<HII',49,4,0))
     src=m.code
+    if m.name=='Sheet2':
+        # Give the review worksheet its own document module and event handler.
+        record3=d[d.index(b'Sheet2')-6:-6]
+        for enc in ('ascii','utf-16le'):
+            record3=record3.replace('Sheet2'.encode(enc),'Sheet3'.encode(enc))
+        d=d[:-6]+record3[:-14]+struct.pack('<H',1703)+record3[-12:]+d[-6:]
+        streams['PROJECT']=streams['PROJECT'].replace(b'Document=Sheet2',b'Document=Sheet3/&H00000000\r\nDocument=Sheet2')
+        streams['PROJECTwm']=streams['PROJECTwm'][:-2]+b'Sheet3\0'+'Sheet3'.encode('utf-16le')+b'\0'*4
+        review=src.replace('Sheet2','Sheet3')+'\r\n'+(srcdir/'review.vba').read_text().replace('\n','\r\n')
+        streams['VBA/Sheet3']=pack(review.encode())
     if m.name=='Sheet2':src+='\r\n'+(srcdir/'import.vba').read_text().replace('\n','\r\n')
     if m.name=='Sheet1':src=src.replace('00020819','00020820')
     if m.name=='Sheet1':src+='\r\n'+(srcdir/'controls.vba').read_text().replace('\n','\r\n')
@@ -47,7 +57,7 @@ for i,file in enumerate(['ledger.bas','merge.bas'],2):
 streams['VBA/dir']=pack(d)
 streams={'VBA':None,**streams}
 project = BytesIO(pycfb.CFBWriter(list(streams),list(streams.values()),uuid.UUID(int=0)).data)
-w=xlsxwriter.Workbook(out / 'Salary-Lupin-v1.0.0.xlsm')
+w=xlsxwriter.Workbook(out / 'Salary-Lupin-v1.1.0.xlsm')
 w.add_vba_project(project, is_stream=True)
 w.set_vba_name('ThisWorkbook')
 s=w.add_worksheet('주간 현황')
@@ -197,6 +207,8 @@ cal.merge_range('B29:H29','같은 날의 별도 내역은 합산합니다. 구�
 cal.write('K4','가져올 금액(원)  ')
 cal.write('K5','이 날짜에 다른 구버전 내역이 있습니다. 별도 기록이면 예, 이미 포함된 금액이면 아니요를 선택하세요. 취소하면 전체 반영을 중단합니다.')
 cal.write('K6','가져오기를 취소했습니다.')
-s.set_column('W:AB',16,None,{'hidden':True})
+s.set_column('W:AD',16,None,{'hidden':True})
 s.write('W1','Ledger8')
+from review import add_review
+add_review(w, s)
 w.close()

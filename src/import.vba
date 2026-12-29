@@ -37,7 +37,7 @@ Private Sub Worksheet_BeforeDoubleClick(ByVal Target As Range, Cancel As Boolean
  For i = 1 To 3
   If Not ValidNum(cfg(i, 1)) Or cfg(i, 1) <= 0 Then GoTo done
  Next
- If n > 35 Then a = Module2.ReadLog(s)
+ If n > 35 Or s.Range("W1").Value2 = "Ledger8" Then a = Module2.ReadLog(s)
  w.Close False
  Set w = Nothing
  k = Module3.MergeLog(a)
@@ -65,6 +65,7 @@ done:
  Me.Activate
  ThisWorkbook.Worksheets(1).Calculate
  Me.Calculate
+ Sheet3.RefreshReview
  MsgBox Me.Cells(msg, 11).Value & IIf(msg = 1, " " & k, ""), vbInformation
 End Sub
 Private Function ValidNum(ByVal v) As Boolean
