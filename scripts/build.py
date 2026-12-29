@@ -20,7 +20,7 @@ p=VBA_Project(o,'','PROJECT','VBA/dir')
 list(p.parse_modules())
 d=decompress_stream(read('VBA/dir'))
 d=d[:d.index(b'ThisWorkbook1')-6]+d[d.index(b'Sheet2')-6:]
-d=d.replace(bytes.fromhex('0f00020000000500'),bytes.fromhex('0f00020000000800'))
+d=d.replace(bytes.fromhex('0f00020000000500'),bytes.fromhex('0f00020000000900'))
 streams={'PROJECT':b''.join(l for l in read('PROJECT').splitlines(True) if b'ThisWorkbook1' not in l),'PROJECTwm':read('PROJECTwm').split(b'ThisWorkbook1')[0]+b'Sheet2'+read('PROJECTwm').split(b'Sheet2')[1],'VBA/_VBA_PROJECT':bytes.fromhex('cc61ffff000000')}
 for m in p.modules[:3]+[p.modules[4]]:
     d=d.replace(struct.pack('<HII',49,4,m.textoffset),struct.pack('<HII',49,4,0))
@@ -46,7 +46,7 @@ for m in p.modules[:3]+[p.modules[4]]:
     streams['VBA/'+m.name]=pack(src.encode())
 # Clone the standard module record, assigning a separate stream and cookie.
 record=d[d.index(b'Module1')-6:d.index(b'Sheet2')-6]
-for i,file in enumerate(['ledger.bas','merge.bas','gameplay.bas'],2):
+for i,file in enumerate(['ledger.bas','merge.bas','gameplay.bas','shift.bas'],2):
     name='Module'+str(i)
     rec=record.replace(b'Module1',name.encode()).replace('Module1'.encode('utf-16le'),name.encode('utf-16le'))
     rec=rec.replace(bytes.fromhex('d0db'),struct.pack('<H',1700+i))
@@ -57,7 +57,7 @@ for i,file in enumerate(['ledger.bas','merge.bas','gameplay.bas'],2):
 streams['VBA/dir']=pack(d)
 streams={'VBA':None,**streams}
 project = BytesIO(pycfb.CFBWriter(list(streams),list(streams.values()),uuid.UUID(int=0)).data)
-w=xlsxwriter.Workbook(out / 'Salary-Lupin-v1.2.0.xlsm')
+w=xlsxwriter.Workbook(out / 'Salary-Lupin-v1.3.0.xlsm')
 w.add_vba_project(project, is_stream=True)
 w.set_vba_name('ThisWorkbook')
 s=w.add_worksheet('주간 현황')
@@ -212,13 +212,15 @@ cal.write('K1','이전 설정과 최대 실적을 반영했습니다. 저장하�
 cal.write('K2','이전 파일을 닫고 다시 선택하세요. 현재 파일과 이름이 같다면 파일명을 바꿔 주세요.')
 cal.write('K3','이전 파일을 읽지 못했습니다. Salary-Lupin 원본 파일인지 확인하세요.')
 cal.write('B28','이전 자료 반영',fmt(color='#20567E',bg_color='#DEF0FC',underline=1,bold=True))
-cal.merge_range('C28:H28','왼쪽 셀을 더블클릭해 이전 파일을 선택하세요. 급여와 목표액은 이전 설정으로 바뀝니다.',left)
+cal.merge_range('C28:H28','왼쪽 셀을 더블클릭해 이전 파일을 선택하세요. 급여와 목표액, 저장된 근무 시간을 반영합니다.',left)
 cal.merge_range('B29:H29','같은 날의 별도 내역은 합산합니다. 구버전 간 중복 여부가 불분명하면 날짜별로 확인합니다.',left)
 cal.write('K4','가져올 금액(원)  ')
 cal.write('K5','이 날짜에 다른 구버전 내역이 있습니다. 별도 기록이면 예, 이미 포함된 금액이면 아니요를 선택하세요. 취소하면 전체 반영을 중단합니다.')
 cal.write('K6','가져오기를 취소했습니다.')
-s.set_column('W:AD',16,None,{'hidden':True})
+s.set_column('W:AE',16,None,{'hidden':True})
 s.write('W1','Ledger8')
 from review import add_review
 add_review(w, s)
+from shift import add_shift
+add_shift(w, s)
 w.close()

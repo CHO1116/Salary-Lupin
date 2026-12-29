@@ -11,7 +11,7 @@ Public Function MergeLog(a) As Long
  With Sheet1
   n = .Cells(.Rows.Count, 23).End(xlUp).Row - 1
   m = .Cells(.Rows.Count, 1).End(xlUp).Row - 35
-  data = .Range("W2").Resize(n + UBound(a), 8).Value2
+  data = .Range("W2").Resize(n + UBound(a), 9).Value2
   daily = .Range("A36").Resize(m + UBound(a), 4).Value2
   For i = 1 To n
    idx.Add i, data(i, 1)
@@ -48,7 +48,7 @@ Public Function MergeLog(a) As Long
     data(r, 4) = data(r, 6)
    End If
    If data(r, 2) <> d Then Err.Raise 5
-   For j = 7 To 8
+   For j = 7 To 9
     If a(i, j) > data(r, j) Then data(r, j) = a(i, j)
    Next
    dt = a(i, 3) - data(r, 3)
@@ -69,7 +69,7 @@ Public Function MergeLog(a) As Long
     changed = changed + 1
    End If
   Next
-  .Range("W2").Resize(n, 8).Value2 = data
+  .Range("W2").Resize(n, 9).Value2 = data
   If m Then .Range("A36").Resize(m, 4).Value2 = daily
  End With
  MergeLog = changed

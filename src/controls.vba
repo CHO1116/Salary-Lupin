@@ -16,7 +16,11 @@ Private Sub Worksheet_BeforeDoubleClick(ByVal Target As Range, Cancel As Boolean
  End If
 End Sub
 
+Private Sub Worksheet_Activate()
+ Module5.RefreshShift
+End Sub
 Private Sub Worksheet_Deactivate()
+ Module5.StopShift
  PauseGame
 End Sub
 
