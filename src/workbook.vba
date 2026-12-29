@@ -13,7 +13,7 @@ Private Sub Workbook_BeforeSave(ByVal SaveAsUI As Boolean, Cancel As Boolean)
 End Sub
 
 Public Sub ResetQueue()
- upcoming = 1 + Int(27 * Rnd)
+ upcoming = Module4.NextId()
  stored = 0
 End Sub
 
@@ -27,7 +27,7 @@ Public Function Pick(ByVal exchange As Boolean) As Long
  swapped = exchange
  If tmp = 0 Then
   tmp = upcoming
-  upcoming = 1 + Int(27 * Rnd)
+  upcoming = Module4.NextId()
  End If
  currentId = tmp
  Pick = tmp
