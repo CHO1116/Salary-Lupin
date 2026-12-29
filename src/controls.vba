@@ -38,6 +38,7 @@ Private Sub NewGame()
  ThisWorkbook.ResetQueue
  Erase grid
  points = 0
+ Module4.ResetRound
  Spawn
  ResumeGame
 End Sub
@@ -84,7 +85,7 @@ Private Sub Spawn(Optional ByVal swapIn As Boolean = False)
  End If
 End Sub
 
-Private Function Fits(ByVal ax As Long, ByVal ay As Long) As Boolean
+Public Function Fits(ByVal ax As Long, ByVal ay As Long) As Boolean
  Dim i As Long, x As Long, y As Long
  For i = 0 To last
   x = px + ax + dx(i)
@@ -116,9 +117,7 @@ Public Sub Spin()
 End Sub
 Public Sub DropNow()
  If Not running Then Exit Sub
- Do While Fits(0, 1)
-  py = py + 1
- Loop
+ py = py + Module4.Distance()
  Fall
 End Sub
 Public Sub Fall()

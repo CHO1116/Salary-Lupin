@@ -20,7 +20,7 @@ p=VBA_Project(o,'','PROJECT','VBA/dir')
 list(p.parse_modules())
 d=decompress_stream(read('VBA/dir'))
 d=d[:d.index(b'ThisWorkbook1')-6]+d[d.index(b'Sheet2')-6:]
-d=d.replace(bytes.fromhex('0f00020000000500'),bytes.fromhex('0f00020000000700'))
+d=d.replace(bytes.fromhex('0f00020000000500'),bytes.fromhex('0f00020000000800'))
 streams={'PROJECT':b''.join(l for l in read('PROJECT').splitlines(True) if b'ThisWorkbook1' not in l),'PROJECTwm':read('PROJECTwm').split(b'ThisWorkbook1')[0]+b'Sheet2'+read('PROJECTwm').split(b'Sheet2')[1],'VBA/_VBA_PROJECT':bytes.fromhex('cc61ffff000000')}
 for m in p.modules[:3]+[p.modules[4]]:
     d=d.replace(struct.pack('<HII',49,4,m.textoffset),struct.pack('<HII',49,4,0))
@@ -46,7 +46,7 @@ for m in p.modules[:3]+[p.modules[4]]:
     streams['VBA/'+m.name]=pack(src.encode())
 # Clone the standard module record, assigning a separate stream and cookie.
 record=d[d.index(b'Module1')-6:d.index(b'Sheet2')-6]
-for i,file in enumerate(['ledger.bas','merge.bas'],2):
+for i,file in enumerate(['ledger.bas','merge.bas','gameplay.bas'],2):
     name='Module'+str(i)
     rec=record.replace(b'Module1',name.encode()).replace('Module1'.encode('utf-16le'),name.encode('utf-16le'))
     rec=rec.replace(bytes.fromhex('d0db'),struct.pack('<H',1700+i))
@@ -57,7 +57,7 @@ for i,file in enumerate(['ledger.bas','merge.bas'],2):
 streams['VBA/dir']=pack(d)
 streams={'VBA':None,**streams}
 project = BytesIO(pycfb.CFBWriter(list(streams),list(streams.values()),uuid.UUID(int=0)).data)
-w=xlsxwriter.Workbook(out / 'Salary-Lupin-v1.1.0.xlsm')
+w=xlsxwriter.Workbook(out / 'Salary-Lupin-v1.2.0.xlsm')
 w.add_vba_project(project, is_stream=True)
 w.set_vba_name('ThisWorkbook')
 s=w.add_worksheet('주간 현황')
@@ -91,12 +91,22 @@ for i,item in enumerate(items):
     s.write(r,15,'완료' if rate==1 else '진행 중' if rate else '예정',body)
     s.write_number(r,16,rate,pct)
     s.write(r,17,['공유 완료','회신 대기','','내부 검토',''][i%5],left)
-for i,color in enumerate(['#B6CDDC','#BCCFC7','#C6C5D7','#779BB5','#7CA295','#918EB0'],1):
+for i,color in enumerate(['#B6CDDC','#BCCFC7','#C6C5D7','#779BB5','#7CA295','#918EB0','#E2E8EE'],1):
     s.conditional_format('E5:O23',dict(type='cell',criteria='==',value=i,format=w.add_format(dict(bg_color=color))))
 s.set_selection('C5')
 s.set_column_pixels('Q:Q',115)
 s.write('P3','최대 실적',body)
 s.write('Q3',0,body)
+s.write('A3','처리 현황',head)
+s.write('B3',0,fmt(num_format='"연속 "0"건"'))
+s.write('C3',0,fmt(num_format='"평가점수 "#,##0'))
+s.write('P28','최고 점수',body)
+s.write('Q28',0,fmt(num_format='#,##0'))
+s.set_column('AF:AF',12,None,{'hidden':True})
+s.write_column('AF1',['여유','표준','집중'])
+s.write('D3','표준',fmt(color='#375B78',bg_color='#EFF6FA'))
+s.data_validation('D3',dict(validate='list',source='=$AF$1:$AF$3',ignore_blank=False))
+s.write_comment('D3','업무 강도 선택. 여유는 2초에 1칸, 표준은 초당 1칸, 집중은 초당 최대 2칸입니다.')
 s.merge_range('A25:C25','투입 현황',head)
 s.merge_range('E25:G25','차주 일정',head)
 s.merge_range('M25:O25','보류 항목',head)

@@ -35,7 +35,7 @@ Public Sub BloomTick()
  If Not Sheet1.IsPlaying Then Exit Sub
  If Not (ActiveSheet Is Sheet1) Then GoTo failed
  ThisWorkbook.Account
- Sheet1.Fall
+ Module4.Advance
  If Sheet1.IsPlaying Then ScheduleTick
  Exit Sub
 failed:
@@ -61,6 +61,7 @@ Public Sub ResolveBoard(ByRef grid() As Integer, ByRef points As Long)
   End If
  Next
  If dest > 0 Then Module2.RecordResult dest
+ Module4.Tally dest
  points = points + dest
  Sheet1.Range("Q2").Value2 = points
  With Sheet1.Range("Q3")
@@ -97,6 +98,11 @@ Public Sub DrawCells(ByRef grid() As Integer, ByVal px As Long, ByVal py As Long
   Next
  Next
  If py > 0 Then
+  Dim landing As Long
+  landing = py + Module4.Distance()
+  For i = 0 To last
+   frame(landing + dy(i), px + dx(i)) = 7
+  Next
   For i = 0 To last
    frame(py + dy(i), px + dx(i)) = ink(i) + 3
   Next
